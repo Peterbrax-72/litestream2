@@ -66,7 +66,9 @@ jobs:
         run: npm install --include=dev
 
       - name: Make Android launcher icons from the LiteStream logo
-        run: npx tauri icon src-tauri/icons/icon.png
+        run: |
+          test -f src-tauri/icons/icon.png || { echo "::error::src-tauri/icons/icon.png is missing (needed to make the Android launcher icons)"; exit 1; }
+          npx tauri icon src-tauri/icons/icon.png
 
       - name: Create the Android project
         run: npx tauri android init --ci
@@ -101,8 +103,21 @@ jobs:
             --ks-key-alias "$ALIAS" --out "$OUT" aligned.apk
           "$BT/apksigner" verify --print-certs "$OUT" | head -n 3
           ls -lh "$OUT"
+          echo "--- APK summary (package, version, permissions) ---"
+          "$BT/aapt2" dump badging "$OUT" 2>/dev/null | grep -E "^package:|^sdkVersion|^targetSdkVersion|^uses-permission:|^application-label:" || true
           cp "$OUT" LiteStream-Studio-Android.apk
           echo "APK_FILE=$OUT" >> "$GITHUB_ENV"
+
+      - name: Upload build reports if the build failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-reports
+          path: |
+            src-tauri/gen/android/app/build/reports
+            src-tauri/gen/android/app/src/main/AndroidManifest.xml
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
