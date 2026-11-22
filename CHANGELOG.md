@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.7.0
+- Tutorials: the Tutorials button and the Support window now open the dedicated LiteStream Studio YouTube channel.
 - New: wireless remote control. On the PC, open Remote and turn it on to get an address and a 6-digit PIN. On your phone, tap Remote in the Android app (or open the address in any phone browser on the same Wi-Fi) to see live Preview and Program and control Transition, Fade/Cut/RT, Recording, Microphone, scenes, source visibility, slides and scripture, the countdown, and text.
 - New: pair by QR code. The PC shows a QR code; the Android app has Remote > Scan QR (or use any phone camera). The PC lists every network address so you can pick the right one, and it works with no internet: same Wi-Fi with no uplink, or the phone joined to the PC's Mobile Hotspot. On Android the app binds to Wi-Fi so a no-internet Wi-Fi is not skipped for mobile data.
 - New: get the phone app from the Remote window. "Phone does not have the app yet?" shows a QR code and a button that start the Android app download straight from GitHub Releases (`.../releases/latest/download/LiteStream-Studio-Android.apk`). The Android workflow publishes that stable-named APK on every `v*` tag, or when you run it by hand with a release tag. iPhone and anyone without the app can scan the pairing code and use the remote in the phone browser. The phone page also links to the app.
@@ -28,7 +29,7 @@
 
 ## 0.3.1
 - New: Add clock / countdown in Quick actions.
-- New: Tutorials button in the header opens the YouTube tutorials (youtube.com/@pinchezmedia254).
+- New: Tutorials button in the header opens the YouTube tutorials (dedicated YouTube channel).
 - New: quick guided tour for new users on first launch, and a "What's new" window after each update. Reopen the tour any time with the ? button.
 
 ## 0.3.0

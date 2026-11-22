@@ -196,8 +196,8 @@ document.body.appendChild(m);const r=m.getBoundingClientRect();m.style.left=Math
 (function(){const card=document.querySelector('.program-feed');if(card)card.addEventListener('contextmenu',showProgramMenu);document.addEventListener('mousedown',e=>{if(!e.target.closest('#ctxMenu'))hideCtx()});document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCtx()});window.addEventListener('blur',hideCtx);window.addEventListener('resize',hideCtx)})();
 
 function startRename(el,commit){if(!el||el.querySelector('input'))return;const old=el.textContent,inp=document.createElement('input');inp.type='text';inp.value=old;inp.className='rename-input';inp.maxLength=60;el.textContent='';el.appendChild(inp);inp.focus();inp.select();let done=false;const finish=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==old)commit(v);else el.textContent=old};inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')finish(true);else if(e.key==='Escape')finish(false)};inp.onblur=()=>finish(true);inp.onclick=e=>e.stopPropagation()}
-const CONTACT={github:'https://github.com/peterbrax-72',whatsapp:'+254 115 865 866',email:'sirpeterbaraka@gmail.com',website:'https://pinchezmedia254.netlify.app'};
-function contactRows(){const rows=[['GitHub','github.com/peterbrax-72',CONTACT.github],['WhatsApp',CONTACT.whatsapp,CONTACT.whatsapp?'https://wa.me/'+CONTACT.whatsapp.replace(/\D/g,''):''],['Email',CONTACT.email,'mailto:'+CONTACT.email],['Website','pinchezmedia254.netlify.app',CONTACT.website]];return rows.filter(r=>r[1]&&r[2]).map(r=>'<div class="system-row contact-link" data-url="'+r[2]+'"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')}
+const CONTACT={github:'https://github.com/peterbrax-72',whatsapp:'+254 115 865 866',email:'sirpeterbaraka@gmail.com',website:'https://pinchezmedia254.netlify.app',youtube:'https://www.youtube.com/@support.pinchezmedia254'};
+function contactRows(){const rows=[['GitHub','github.com/peterbrax-72',CONTACT.github],['WhatsApp',CONTACT.whatsapp,CONTACT.whatsapp?'https://wa.me/'+CONTACT.whatsapp.replace(/\D/g,''):''],['Email',CONTACT.email,'mailto:'+CONTACT.email],['YouTube','Tutorials channel',CONTACT.youtube],['Website','pinchezmedia254.netlify.app',CONTACT.website]];return rows.filter(r=>r[1]&&r[2]).map(r=>'<div class="system-row contact-link" data-url="'+r[2]+'"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')}
 function openExternal(url){if(window.LiteAndroid&&window.LiteAndroid.openUrl){window.LiteAndroid.openUrl(url);return}if(invoke)invoke('open_url',{url}).catch(()=>toast('Could not open the link'));else window.open(url,'_blank')}
 $('#modalFields').addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-url]');if(a)openExternal(a.dataset.url)});
 
@@ -301,6 +301,7 @@ function supportModal(){
   const pp=SUPPORT.paypal?'<div class="support-card"><div class="support-name"><span class="support-dot pp"></span>PayPal</div><div class="support-note">Send a one-time contribution.</div><button class="btn support-go" data-url="'+SUPPORT.paypal+'">Donate with PayPal</button></div>':'';
   openModal('Support LiteStream','LiteStream is free. If it helps your team, you can support its development.',
    '<div class="support-grid'+(SUPPORT.paypal?'':' one')+'"><div class="support-card"><div class="support-name"><span class="support-dot bm"></span>BuyMeSoda</div><img class="support-qr" src="support-buymesoda-qr.png" alt="BuyMeSoda QR code"><div class="support-note">Scan with your phone, or open the page.</div><button class="btn support-go" data-url="'+SUPPORT.buymesoda+'">Open BuyMeSoda</button></div>'+pp+'</div>'+
+   '<div class="support-card" style="margin-top:12px"><div class="support-name"><span class="support-dot"></span>Video tutorials</div><div class="support-note">Learn LiteStream step by step on our YouTube channel.</div><button class="btn support-go" data-url="'+CONTACT.youtube+'">Watch tutorials</button></div>'+
    '<p class="support-thanks">Thank you. Every contribution keeps LiteStream improving. - pinchezmedia254</p>','Close',()=>closeModal());
   document.querySelectorAll('#modalFields .support-go[data-url]').forEach(b=>b.onclick=()=>openExternal(b.dataset.url));
 }
@@ -399,7 +400,7 @@ function showPreviewMenu(e){e.preventDefault();hideCtx();const scene=getScene(st
 
 /* ===== Tutorials link, quick tour and what's new ===== */
 const APP_VERSION='0.7.0';
-const TUTORIALS_URL='https://www.youtube.com/@pinchezmedia254';
+const TUTORIALS_URL=CONTACT.youtube;
 const WHATS_NEW=['Wireless remote control: turn on Remote on your PC, then drive it from your phone (Android app or any phone browser) over Wi-Fi','Frames: circle camera, side by side, top and bottom, and draggable corner overlays (Source fit > Frames, or right-click the Preview)','Edit in place: double-click text in Preview, or use the ✎ icon next to a source','Modes: Default, Church, Influencer combo and Custom, with a + button to add or remove panels','Video import fix: the Video playback panel now opens at the top with a pulsing Play button, and the first frame shows in Preview','Clock panel: world-time clock and countdown timer (works offline), also in Add source','Clocks keep running on Program; resize from any edge; fit options on right-click','Support button, scripture Prev/Next verse arrows, microphone toggle fix','Tutorials button and this quick tour'];
 const TOUR=[
  {t:'Welcome to LiteStream',d:'A light studio for live services and streams. This 1-minute tour shows where everything is. You can reopen it any time with the ? button.'},
