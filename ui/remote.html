@@ -53,6 +53,10 @@ h3{margin:18px 0 8px;font-size:12px;letter-spacing:1.6px;color:var(--mut);text-t
 .cd{font-size:34px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin-bottom:8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 .hide{display:none!important}
+.live{font-size:11px;font-weight:800;letter-spacing:1.4px;color:#fff;background:var(--red);border-radius:999px;padding:3px 9px}
+.src{flex-wrap:wrap}.src .ctl{display:flex;gap:6px;flex:1 1 100%}.src .ctl button{min-height:36px;padding:4px 10px;flex:1}
+.addrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.modes{display:flex;gap:8px;flex-wrap:wrap}.modes button{flex:1 1 90px}
 @media(max-width:640px){.screens{grid-template-columns:1fr}}
 @media(orientation:landscape) and (max-height:520px){.login{margin-top:2vh}.screens{grid-template-columns:2fr 1fr}.take{min-height:48px}}
 </style>
@@ -71,7 +75,7 @@ h3{margin:18px 0 8px;font-size:12px;letter-spacing:1.6px;color:var(--mut);text-t
 <div id="app" class="hide">
   <div class="bar">
     <span class="dot" id="dot"></span><b>LiteStream Remote</b><span class="pill" id="conn">Connecting…</span>
-    <span class="grow"></span><span class="pill" id="timer"></span>
+    <span class="grow"></span><span class="live hide" id="liveTag">LIVE</span><span class="pill" id="timer"></span>
     <button id="exit" style="min-height:36px;padding:6px 12px">Exit</button>
   </div>
   <div class="wrap">
@@ -86,12 +90,17 @@ h3{margin:18px 0 8px;font-size:12px;letter-spacing:1.6px;color:var(--mut);text-t
     <div class="row">
       <button id="rec">● Start Recording</button>
       <button id="mic">🎙 Microphone</button>
+      <button id="live">Go live</button>
     </div>
+    <h3>Mode</h3><div class="modes" id="modes"></div>
+    <h3>Add to Preview</h3>
+    <div class="addrow"><button data-a="camera">＋ Camera</button><button data-a="mic">＋ Microphone</button><button data-a="clock">＋ Clock</button></div>
+    <div class="txt" style="margin-top:8px"><input id="newText" maxlength="240" placeholder="New text on screen…" aria-label="New text"><button id="addText">Add text</button></div>
 
     <div id="deckBox" class="hide"><h3 id="deckTitle">Slides</h3><div class="big"><button id="prev">◂ Previous</button><button id="next">Next ▸</button></div></div>
     <div id="cdBox" class="hide"><h3>Countdown</h3><div class="card"><div class="cd" id="cd">00:00</div><div class="row" style="margin-top:0"><button id="cdGo">Start</button><button id="cdReset">Reset</button></div></div></div>
 
-    <h3>Scenes</h3><div class="grid" id="scenes"></div>
+    <h3>Scenes</h3><div class="grid" id="scenes"></div><div class="row"><button id="addScene">＋ Add scene</button></div>
     <h3>Sources in Preview</h3><div class="list" id="sources"></div>
     <div id="textBox" class="hide"><h3>Text</h3><div id="texts"></div></div>
   </div>
@@ -132,6 +141,8 @@ function render(){
   $('#dot').className='dot '+(s.rec?'rec':'ok');
   $('#timer').textContent=s.rec?'● '+fmt(s.recSecs||0):'';
   const rec=$('#rec');rec.textContent=s.rec?'■ Stop Recording':'● Start Recording';rec.classList.toggle('danger',!!s.rec);
+  $('#liveTag').classList.toggle('hide',!s.live);const lv=$('#live');lv.textContent=s.live?'■ Stop live':'Go live';lv.classList.toggle('danger',!!s.live);
+  const md=$('#modes');md.textContent='';(s.modes||[]).forEach(x=>{const b=document.createElement('button');b.textContent=x.name;b.classList.toggle('on',x.id===s.mode);b.onclick=()=>send({c:'mode',m:x.id});md.appendChild(b)});
   const mic=$('#mic');mic.textContent=s.mic==='on'?'🎙 Mic on':s.mic==='muted'?'🔇 Mic muted':'🎙 Turn mic on';mic.classList.toggle('on',s.mic==='on');
   document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b.dataset.s===s.style));
   $('#take').disabled=s.style==='rt';
@@ -141,7 +152,7 @@ function render(){
   // sources
   const sl=$('#sources');sl.textContent='';
   if(!(s.sources||[]).length){const e=document.createElement('div');e.className='pill';e.textContent='No sources in this scene yet.';sl.appendChild(e)}
-  (s.sources||[]).forEach(x=>{const r=document.createElement('div');r.className='src';const n=document.createElement('span');n.textContent=x.name+' · '+x.type;const b=document.createElement('button');b.textContent=x.visible?'Shown':'Hidden';b.classList.toggle('on',!!x.visible);b.onclick=()=>send({c:'source',key:x.key});r.append(n,b);sl.appendChild(r)});
+  (s.sources||[]).forEach(x=>{const r=document.createElement('div');r.className='src';const n=document.createElement('span');n.textContent=x.name+' · '+x.type+(x.locked?' · 🔒':'');const b=document.createElement('button');b.textContent=x.visible?'Shown':'Hidden';b.classList.toggle('on',!!x.visible);b.onclick=()=>send({c:'source',key:x.key});r.append(n,b);const ctl=document.createElement('div');ctl.className='ctl';const lk=document.createElement('button');lk.textContent=x.locked?'🔓 Unlock':'🔒 Lock';lk.onclick=()=>send({c:'lock',key:x.key});ctl.appendChild(lk);if(x.canFrame){[['full','Full'],['corner','Corner'],['circle','Circle']].forEach(([f,l])=>{const fb=document.createElement('button');fb.textContent=l;fb.classList.toggle('on',x.frame===f);fb.disabled=!!x.locked;fb.onclick=()=>send({c:'frame',key:x.key,f});ctl.appendChild(fb)})}const rm=document.createElement('button');rm.className='danger';rm.textContent='🗑';rm.disabled=!!x.locked;rm.setAttribute('aria-label','Remove');rm.onclick=()=>{if(confirm('Remove "'+x.name+'" from this scene?'))send({c:'remove',key:x.key})};ctl.appendChild(rm);r.appendChild(ctl);sl.appendChild(r)});
   // deck
   const d=s.deck;$('#deckBox').classList.toggle('hide',!d);if(d){$('#deckTitle').textContent=(d.label||'Slides')+(d.total?' · '+(d.index+1)+' / '+d.total:'')}
   // countdown
@@ -154,6 +165,10 @@ function render(){
 $('#take').onclick=()=>send({c:'take'});
 $('#rec').onclick=()=>send({c:'record'});
 $('#mic').onclick=()=>send({c:'mic'});
+$('#live').onclick=()=>{if(state&&state.live){if(confirm('Stop the live broadcast?'))send({c:'live_stop'})}else{send({c:'live_open'});alert('The Go live window is now open on your PC. Enter or confirm the stream details there to start.')}};
+document.querySelectorAll('.addrow button').forEach(b=>b.onclick=()=>send({c:'add',w:b.dataset.a}));
+$('#addText').onclick=()=>{const v=$('#newText').value.trim();if(!v)return;send({c:'add',w:'text',text:v});$('#newText').value=''};
+$('#addScene').onclick=()=>send({c:'scene_add'});
 $('#prev').onclick=()=>send({c:'slide',d:-1});
 $('#next').onclick=()=>send({c:'slide',d:1});
 $('#cdGo').onclick=()=>send({c:'cd',a:'toggle'});
